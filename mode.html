@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+
+<title>Chess.Hoss - Mode</title>
+<link rel="icon" href="chess-hoss-logo.jpeg">
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+html{
+  color-scheme:dark;
+  -webkit-text-size-adjust:100%;
+}
+
+body{
+  min-height:100dvh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:20px;
+  font-family:Arial,sans-serif;
+  color:gold;
+  overflow:hidden;
+
+  background:
+    linear-gradient(rgba(255,215,0,0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,215,0,0.05) 1px, transparent 1px),
+    radial-gradient(circle at center, #111, #000);
+
+  background-size:40px 40px,40px 40px,cover;
+}
+
+/* توهج بالخلفية */
+body::before{
+  content:"";
+  position:absolute;
+  width:500px;
+  height:500px;
+  background:
+    radial-gradient(circle,
+    rgba(255,215,0,.15),
+    transparent 70%);
+  animation:glow 5s infinite alternate;
+}
+
+@keyframes glow{
+  from{
+    transform:scale(1);
+    opacity:.5;
+  }
+  to{
+    transform:scale(1.3);
+    opacity:1;
+  }
+}
+
+/* قطع شطرنج بالخلفية */
+.bg-piece{
+  position:absolute;
+  color:rgba(255,215,0,.08);
+  pointer-events:none;
+  user-select:none;
+}
+
+.p1{
+  top:8%;
+  left:8%;
+  font-size:130px;
+}
+
+.p2{
+  bottom:8%;
+  right:8%;
+  font-size:130px;
+}
+
+/* الصندوق */
+.box{
+  position:relative;
+  width:100%;
+  max-width:380px;
+  padding:40px 25px;
+  text-align:center;
+
+  background:rgba(0,0,0,.8);
+
+  border:2px solid gold;
+  border-radius:20px;
+
+  box-shadow:
+    0 0 15px gold,
+    0 0 30px rgba(255,215,0,.5);
+
+  animation:show .7s ease;
+  z-index:1;
+}
+
+@keyframes show{
+  from{
+    opacity:0;
+    transform:translateY(35px);
+  }
+  to{
+    opacity:1;
+    transform:translateY(0);
+  }
+}
+
+.logo{
+  font-size:60px;
+  text-shadow:0 0 20px gold;
+  margin-bottom:10px;
+}
+
+h1{
+  font-size:32px;
+  margin-bottom:8px;
+}
+
+p{
+  color:#ccc;
+  margin-bottom:30px;
+  font-size:15px;
+}
+
+/* الأزرار */
+.modeBtn{
+  width:100%;
+  padding:18px;
+  margin:15px 0;
+
+  background:rgba(255,215,0,.08);
+  color:gold;
+
+  border:2px solid gold;
+  border-radius:15px;
+
+  font-size:20px;
+  font-weight:bold;
+
+  cursor:pointer;
+  transition:.3s;
+
+  appearance:none;
+  -webkit-appearance:none;
+  -webkit-tap-highlight-color:transparent;
+}
+
+.modeBtn:hover{
+  transform:translateY(-4px);
+  background:gold;
+  color:#000;
+
+  box-shadow:
+    0 0 15px gold,
+    0 0 35px rgba(255,215,0,.5);
+}
+
+.modeBtn:active{
+  transform:scale(.97);
+}
+
+.icon{
+  display:block;
+  font-size:35px;
+  margin-bottom:8px;
+}
+
+/* الموبايل */
+@media(max-width:500px){
+
+  .box{
+    padding:35px 20px;
+  }
+
+  .logo{
+    font-size:50px;
+  }
+
+  h1{
+    font-size:28px;
+  }
+
+  .modeBtn{
+    font-size:18px;
+    padding:16px;
+  }
+
+  .p1,
+  .p2{
+    font-size:90px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="bg-piece p1">♔</div>
+<div class="bg-piece p2">♞</div>
+
+<div class="box">
+
+  <div class="logo">♟️</div>
+
+  <h1>Chess.Hoss</h1>
+  <p>Choose Game Mode</p>
+
+  <button
+    class="modeBtn"
+    onclick="window.location.href='setup.html'">
+
+    <span class="icon">🏠</span>
+    Offline Game
+
+  </button>
+
+  <button
+    class="modeBtn"
+    onclick="window.location.href='online-name.html'">
+
+    <span class="icon">🌐</span>
+    Online Game
+
+  </button>
+
+</div>
+
+</body>
+</html>

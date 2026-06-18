@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chess.Hoss</title>
+
+<link rel="stylesheet" href="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.css">
+
+<style>
+html,body{
+  margin:0;
+  padding:0;
+background:
+radial-gradient(circle at top, #1a1a1a 0%, #0a0a0a 45%, #000 100%);
+  font-family:Arial,sans-serif;
+  color:gold;
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  overflow:hidden;
+}
+
+.wrapper{
+  width:100%;
+  max-width:600px;
+  text-align:center;
+  padding:10px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+}
+
+h2{
+  margin:8px 0;
+  color:gold;
+  font-weight:600;
+  text-shadow:0 0 8px rgba(255,215,0,.35);
+}
+
+.players{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  margin:10px 0;
+  width:100%;
+}
+
+.player{
+  flex:1;
+  border:1px solid rgba(255,215,0,.8);
+  padding:8px;
+  border-radius:10px;
+  background:rgba(15,15,15,.9);
+  color:gold;
+  box-shadow:
+    0 0 8px rgba(255,215,0,.15),
+    inset 0 0 8px rgba(255,215,0,.08);
+}
+
+#board{
+  position:relative;
+  width:min(90vw,420px)!important;
+  height:min(90vw,420px)!important;
+  margin:20px auto;
+
+  border:4px solid #ffd700;
+  border-radius:24px;
+  overflow:hidden;
+  outline:2px solid rgba(255,215,0,.25);
+  outline-offset:8px;
+
+  background:
+    radial-gradient(
+      circle at center,
+      rgba(255,215,0,.12),
+      rgba(0,0,0,.95)
+    );
+  box-shadow:
+  0 0 12px rgba(255,215,0,.25),
+  0 0 35px rgba(255,215,0,.12),
+  0 25px 55px rgba(0,0,0,.95);
+}
+#board::before{
+  content:"";
+  position:absolute;
+  inset:-55px;
+  border-radius:50px;
+
+  background:
+    radial-gradient(
+      circle,
+      rgba(255,215,0,.14) 0%,
+      rgba(255,215,0,.06) 35%,
+      transparent 75%
+    );
+
+  z-index:-1;
+}
+#board::after{
+  content:"";
+  position:absolute;
+  left:50%;
+  bottom:-28px;
+
+  width:120%;
+  height:45px;
+
+  transform:translateX(-50%);
+
+  background:
+    radial-gradient(
+      ellipse at center,
+      rgba(255,215,0,.18),
+      rgba(255,215,0,.08) 40%,
+      transparent 75%
+    );
+
+  filter:blur(12px);
+  z-index:-2;
+}
+
+.selectedSquare{
+  background:rgba(50,255,50,.6)!important;
+}
+
+.checkKing{
+  background:#8b0000!important;
+}
+
+.moveDiamond{
+  position:absolute;
+  width:10px;
+  height:10px;
+  background:#32ff32;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%) rotate(45deg);
+  pointer-events:none;
+}
+
+/* 🎉 WIN SCREEN */
+#winScreen{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.96);
+  display:none;
+  justify-content:center;
+  align-items:center;
+  z-index:9999;
+  backdrop-filter:blur(6px);
+}
+
+#confetti{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:1;
+}
+
+.winBox{
+  position:relative;
+  z-index:2;
+
+  width:min(90%,380px);
+  padding:35px 25px;
+
+  text-align:center;
+
+  background:rgba(10,10,10,.95);
+
+  border:2px solid gold;
+  border-radius:22px;
+
+  box-shadow:
+    0 0 20px gold,
+    0 0 45px rgba(255,215,0,.45);
+
+  color:gold;
+  animation:winShow .6s ease;
+}
+
+@keyframes winShow{
+  from{
+    opacity:0;
+    transform:scale(.7);
+  }
+  to{
+    opacity:1;
+    transform:scale(1);
+  }
+}
+
+.winIcon{
+  font-size:70px;
+  margin-bottom:10px;
+  animation:crown 1.5s infinite;
+}
+
+@keyframes crown{
+  50%{
+    transform:scale(1.12);
+  }
+}
+
+#winTitle{
+  margin:0;
+  font-size:32px;
+  text-shadow:0 0 20px gold;
+}
+
+#winText{
+  margin:20px 0;
+  font-size:24px;
+  font-weight:bold;
+  color:white;
+}
+
+.winBtn,
+.menuBtn{
+  width:100%;
+  padding:14px;
+  margin-top:12px;
+
+  border:none;
+  border-radius:12px;
+
+  font-size:17px;
+  font-weight:bold;
+
+  cursor:pointer;
+  transition:.3s;
+}
+
+.winBtn{
+  background:gold;
+  color:#000;
+}
+
+.menuBtn{
+  background:#111;
+  color:gold;
+  border:2px solid gold;
+}
+
+.winBtn:hover,
+.menuBtn:hover{
+  transform:translateY(-3px);
+  box-shadow:0 0 20px gold;
+}
+
+/* 📱 MOBILE */
+@media (max-width:600px){
+
+  h2{
+    font-size:18px;
+    margin:5px 0;
+  }
+
+  .players{
+    gap:5px;
+  }
+
+  .player{
+    font-size:12px;
+    padding:6px;
+  }
+
+  #board{
+    width:92vw!important;
+    height:92vw!important;
+    max-width:380px;
+    max-height:380px;
+  }
+
+  .winBox{
+    font-size:18px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div id="winScreen">
+  <canvas id="confetti"></canvas>
+
+  <div class="winBox">
+
+    <div class="winIcon">👑</div>
+
+    <h1 id="winTitle">Victory!</h1>
+
+    <div id="winText"></div>
+
+   <button
+  class="winBtn"
+  onclick="
+    victoryMusic.pause();
+    victoryMusic.currentTime = 0;
+    location.reload();
+  ">
+      🔄 Play Again
+    </button>
+
+    <button
+  class="menuBtn"
+  onclick="
+    victoryMusic.pause();
+    victoryMusic.currentTime = 0;
+    window.location.href='index.html';
+  ">
+      🏠 Main Menu
+    </button>
+
+  </div>
+</div>
+<div class="wrapper">
+<h2>♟️ Chess.Hoss</h2>
+
+<div class="players">
+<div id="p1" class="player">Player 1</div>
+<div id="p2" class="player">Player 2</div>
+</div>
+
+<div id="board"></div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script src="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.js"></script>
+
+<script>
+
+let game = new Chess();
+let selectedSquare = null;
+let victoryMusic = new Audio(
+  "https://cdn.pixabay.com/download/audio/2022/03/10/audio_c8c8a73467.mp3"
+);
+
+victoryMusic.volume = 0.3;
+
+/* 🎧 SOUND */
+let audioUnlocked = false;
+
+const soundFiles = {
+  move: "https://images.chesscomfiles.com/chess-themes/sounds/_MP3_/default/move-self.mp3",
+  capture: "https://images.chesscomfiles.com/chess-themes/sounds/_MP3_/default/capture.mp3",
+  check: "https://images.chesscomfiles.com/chess-themes/sounds/_MP3_/default/move-check.mp3",
+  win: "https://images.chesscomfiles.com/chess-themes/sounds/_MP3_/default/game-end.mp3",
+  promotion: "https://images.chesscomfiles.com/chess-themes/sounds/_MP3_/default/promote.mp3",
+  start: "https://images.chesscomfiles.com/chess-themes/sounds/_MP3_/default/game-start.mp3"
+};
+
+function unlockAudio(){
+  if(audioUnlocked) return;
+  audioUnlocked = true;
+
+  const test = new Audio(soundFiles.move);
+  test.volume = 0;
+  test.play().then(()=>{
+    test.pause();
+    test.currentTime = 0;
+  }).catch(()=>{});
+}
+
+function playSound(type){
+  if(!audioUnlocked) return;
+  const audio = new Audio(soundFiles[type]);
+  audio.volume = 0.5;
+  audio.play().catch(()=>{});
+}
+
+document.addEventListener("click", unlockAudio, {once:true});
+document.addEventListener("mousedown", unlockAudio, {once:true});
+document.addEventListener("touchstart", unlockAudio, {once:true});
+
+/* BOARD */
+let board = Chessboard('board', {
+  draggable:false,
+  position:'start',
+  pieceTheme:'https://chessboardjs.com/img/chesspieces/wikipedia/{piece}.png'
+});
+
+setTimeout(() => {
+  playSound("start");
+}, 500);
+
+function clearUI(){
+  document.querySelectorAll(".selectedSquare").forEach(e=>e.classList.remove("selectedSquare"));
+  document.querySelectorAll(".moveDiamond").forEach(e=>e.remove());
+  document.querySelectorAll(".checkKing").forEach(e=>e.classList.remove("checkKing"));
+}
+
+function showMoves(square){
+  let moves = game.moves({square, verbose:true});
+  moves.forEach(m=>{
+    let el = document.querySelector(`[data-square="${m.to}"]`);
+    if(el){
+      let dot = document.createElement("div");
+      dot.className = "moveDiamond";
+      el.appendChild(dot);
+    }
+  });
+}
+
+function renderCheck(){
+  if(!game.in_check()) return;
+
+  let boardState = game.board();
+  let turn = game.turn();
+
+  for(let r=0;r<8;r++){
+    for(let c=0;c<8;c++){
+      let p = boardState[r][c];
+      if(p && p.type==="k" && p.color===turn){
+        let sq = String.fromCharCode(97+c)+(8-r);
+        let el = document.querySelector(`[data-square="${sq}"]`);
+        if(el) el.classList.add("checkKing");
+      }
+    }
+  }
+}
+
+function startConfetti(){
+  const canvas = document.getElementById("confetti");
+  const ctx = canvas.getContext("2d");
+
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  let pieces = [];
+
+  for(let i=0;i<120;i++){
+    pieces.push({
+      x: Math.random()*canvas.width,
+      y: Math.random()*canvas.height,
+      r: Math.random()*6+2
+    });
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle="gold";
+
+    for(let p of pieces){
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fill();
+
+      p.y += 2 + Math.random()*2;
+
+      if(p.y > canvas.height){
+        p.y = 0;
+        p.x = Math.random()*canvas.width;
+      }
+    }
+
+    requestAnimationFrame(draw);
+  }
+
+  draw();
+}
+
+function updateState(){
+  clearUI();
+  renderCheck();
+
+  if(game.in_check()){
+    playSound("check");
+  }
+
+  if(game.game_over()){
+
+    playSound("win");
+
+    victoryMusic.currentTime = 0;
+    victoryMusic.play().catch(()=>{});
+
+    let winner =
+      game.turn() === "w"
+        ? document.getElementById("p2").innerText
+        : document.getElementById("p1").innerText;
+
+    document.getElementById("winText").innerText =
+      winner + " Wins!";
+
+    document.getElementById("winScreen").style.display = "flex";
+
+    startConfetti();
+  }
+}
+
+/* CLICK */
+document.getElementById("board").addEventListener("click",(e)=>{
+
+  let sqEl = e.target.closest("[data-square]");
+  if(!sqEl) return;
+
+  let square = sqEl.dataset.square;
+  let piece = game.get(square);
+
+  if(selectedSquare === null){
+
+    if(piece && piece.color === game.turn()){
+      selectedSquare = square;
+      clearUI();
+      sqEl.classList.add("selectedSquare");
+      showMoves(square);
+    }
+    return;
+  }
+
+  let move = game.move({
+    from:selectedSquare,
+    to:square,
+    promotion:'q'
+  });
+
+if(move){
+
+  if(move.flags.includes("p")){
+    playSound("promotion");
+  }
+
+  board.position(game.fen());
+  selectedSquare = null;
+
+  if(move.captured){
+    playSound("capture");
+  }else{
+    playSound("move");
+  }
+
+  setTimeout(updateState,10);
+}
+  else{
+    clearUI();
+    selectedSquare = null;
+  }
+});
+
+/* players */
+document.getElementById("p1").innerText =
+localStorage.getItem("p1") || "Player 1";
+
+document.getElementById("p2").innerText =
+localStorage.getItem("p2") || "Player 2";
+
+</script>
+
+</body>
+</html>

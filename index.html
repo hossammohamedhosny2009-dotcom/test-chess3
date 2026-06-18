@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Chess.Hoss - Login</title>
+<link rel="icon" href="chess-hoss-logo.jpeg">
+
+<style>
+body{
+  margin:0;
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:radial-gradient(circle,#111,#000);
+  font-family:Arial,sans-serif;
+  color:gold;
+  padding:15px;
+  box-sizing:border-box;
+}
+
+.box{
+  width:100%;
+  max-width:340px;
+  padding:35px 25px;
+  border:2px solid rgba(255,215,0,0.8);
+  border-radius:16px;
+  background:rgba(0,0,0,0.5);
+
+  box-shadow:
+    0 0 10px rgba(255,215,0,0.6),
+    0 0 30px rgba(255,215,0,0.4),
+    0 0 60px rgba(255,215,0,0.2);
+
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  text-align:center;
+}
+
+h1{
+  margin:0;
+  font-size:24px;
+}
+
+p{
+  margin:0;
+  font-size:13px;
+  opacity:.85;
+}
+
+input,
+button{
+  width:100%;
+  box-sizing:border-box;
+}
+
+input{
+  padding:12px;
+  border-radius:10px;
+  border:2px solid #fff;
+  background:#fff;
+  color:#000;
+  font-size:15px;
+  outline:none;
+  transition:.2s;
+}
+
+input:focus{
+  border-color:gold;
+  box-shadow:0 0 12px gold;
+}
+
+button{
+  padding:12px;
+  background:gold;
+  border:none;
+  border-radius:10px;
+  font-size:15px;
+  font-weight:bold;
+  cursor:pointer;
+  transition:.2s;
+}
+
+button:hover{
+  background:#ffdf33;
+  transform:scale(1.03);
+  box-shadow:0 0 15px gold;
+}
+
+#msg{
+  font-size:13px;
+  color:#ff4d4d;
+  min-height:18px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+
+  <h1>♟️ Chess.Hoss</h1>
+  <p>Enter Password</p>
+
+  <input
+    type="password"
+    id="pass"
+    placeholder="Password"
+    onkeydown="if(event.key==='Enter') login()"
+  >
+
+  <button onclick="login()">Enter</button>
+
+  <p id="msg"></p>
+
+</div>
+
+<script>
+function login(){
+
+  const pass =
+    document.getElementById("pass").value.trim();
+
+  if(pass === "7ossam2000"){
+
+    // حفظ حالة تسجيل الدخول
+    localStorage.setItem("loggedIn","true");
+
+    // الذهاب لصفحة اختيار النوع
+    window.location.href = "mode.html";
+
+  }else{
+
+    document.getElementById("msg").innerText =
+      "Wrong Password ❌";
+  }
+}
+</script>
+
+</body>
+</html>
